@@ -29,6 +29,12 @@ from src.algorithms.hill_climbing import run_hill_climbing
 from src.algorithms.simulated_annealing import run_simulated_annealing
 from src.algorithms.genetic_algorithm import run_genetic_algorithm
 from src.core.cost_function import calcular_costo, calcular_fitness
+from src.core.csp import (
+    evaluar_csp,
+    mostrar_reporte_csp_individual,
+    mostrar_tabla_resumen_csp,
+)
+from src.core.linear_discriminant import ejecutar_modulo_discriminante_lineal
 from src.utils.data_generator import (
     generar_catalogo,
     generar_perfil_usuario,
@@ -73,8 +79,10 @@ def mostrar_encabezado_menu() -> None:
     print("2. Ejecutar algoritmo: Hill Climbing (Búsqueda Local)")
     print("3. Ejecutar algoritmo: Simulated Annealing (Estocástico)")
     print("4. Ejecutar algoritmo: Algoritmo Genético (Evolutivo)")
-    print("5. Ver comparación global")
-    print("6. Salir")
+    print("5. Ver comparación global (Módulo 9)")
+    print("6. Módulo 10: Satisfacción de Restricciones (CSP)")
+    print("7. Módulo 11: Clasificación con Discriminante Lineal")
+    print("8. Salir")
     print("=" * 55)
 
 
@@ -347,6 +355,92 @@ def modulo_comparacion_global(session: dict) -> None:
         )
 
 
+def modulo_10_csp(session: dict) -> None:
+    """
+    Módulo 10: Problema de Satisfacción de Restricciones (CSP).
+    Verifica si las mejores soluciones de Hill Climbing, Simulated Annealing
+    y Algoritmo Genético cumplen con las restricciones unarias, binarias y globales.
+    """
+    if not session["inicializado"]:
+        print("\n[!] ALERTA: Debe inicializar los parámetros y el escenario primero (Opción 1).")
+        return
+
+    print("\n" + "#" * 75)
+    print("  MÓDULO 10: PROBLEMA DE SATISFACCIÓN DE RESTRICCIONES (CSP)")
+    print("#" * 75)
+
+    print(f"""
+[1] MODELADO DEL CASO DE ESTUDIO COMO CSP:
+    * Variables (X): K = {config.K_SLOTS} ranuras publicitarias [S_1, S_2, ..., S_8].
+    * Dominios (D):  Catálogo completo de {len(session['catalogo'])} anuncios A = {{a_0, ..., a_99}}.
+    * Restricciones (C):
+        - Unaria:   Hook inicial en Slot 1 -> duracion(S_1) <= {config.CSP_MAX_DURACION_SLOT1:.1f}s.
+        - Binaria:  No repetición contigua -> categoria(S_i) != categoria(S_{{i+1}}).
+        - Global 1: Presupuesto total de duración -> sum(duracion) <= {config.CSP_MAX_DURACION_TOTAL:.1f}s ({config.CSP_MAX_DURACION_TOTAL / 60:.1f} min).
+        - Global 2: Diversidad absoluta (AllDifferent) -> Anuncios únicos sin repetición de ID.
+""")
+
+    hc = session.get("hc_result")
+    sa = session.get("sa_result")
+    ga = session.get("ga_result")
+
+    soluciones_a_evaluar = []
+    if hc is not None:
+        soluciones_a_evaluar.append(("Hill Climbing", hc.mejor_slate))
+    if sa is not None:
+        soluciones_a_evaluar.append(("Simulated Annealing", sa.mejor_slate))
+    if ga is not None:
+        soluciones_a_evaluar.append(("Algoritmo Genético", ga.mejor_slate))
+
+    if not soluciones_a_evaluar:
+        print("  [!] NOTA: Ningún algoritmo de optimización se ha ejecutado aún.")
+        print("      Evaluando la Solución Inicial S_0 como referencia de factibilidad:")
+        res_s0 = evaluar_csp(session["slate_inicial"])
+        mostrar_reporte_csp_individual("Solución Inicial (S_0)", session["slate_inicial"], res_s0)
+        print("\n  [*] Sugerencia: Ejecute las opciones 2, 3 y 4 del menú y vuelva a ingresar a esta opción")
+        print("      para auditar las soluciones óptimas generadas por cada metaheurística.")
+        return
+
+    evaluaciones = {}
+    for nombre, slate in soluciones_a_evaluar:
+        res = evaluar_csp(slate)
+        evaluaciones[nombre] = (slate, res)
+        mostrar_reporte_csp_individual(nombre, slate, res)
+
+    # Mostrar tabla resumen comparativa
+    mostrar_tabla_resumen_csp(evaluaciones)
+
+    # Verificación de completitud
+    faltantes = []
+    if hc is None:
+        faltantes.append("Hill Climbing (Opción 2)")
+    if sa is None:
+        faltantes.append("Simulated Annealing (Opción 3)")
+    if ga is None:
+        faltantes.append("Algoritmo Genético (Opción 4)")
+
+    if faltantes:
+        print("\n  [*] Algoritmos pendientes por ejecutar para auditoría completa:")
+        for f in faltantes:
+            print(f"      - {f}")
+    else:
+        print("\n  [OK] Auditoría CSP completa: Los tres algoritmos fueron evaluados contra las restricciones duras.")
+
+
+def modulo_11_discriminante_lineal(session: dict) -> None:
+    """
+    Módulo 11: Clasificación con Discriminante Lineal (1D - Media de las Medias).
+    """
+    if not session["inicializado"]:
+        print("\n[!] ALERTA: Debe inicializar los parámetros y el escenario primero (Opción 1).")
+        return
+
+    ejecutar_modulo_discriminante_lineal(
+        catalogo=session["catalogo"],
+        user=session["user"],
+    )
+
+
 def main() -> None:
     """Bucle principal de la aplicación de consola."""
     session = crear_sesion()
@@ -370,10 +464,14 @@ def main() -> None:
         elif opcion == "5":
             modulo_comparacion_global(session)
         elif opcion == "6":
+            modulo_10_csp(session)
+        elif opcion == "7":
+            modulo_11_discriminante_lineal(session)
+        elif opcion == "8":
             print("\nGracias por utilizar el Sistema Inteligente de Optimización. Hasta pronto.\n")
             sys.exit(0)
         else:
-            print("\n[!] Opción inválida. Por favor seleccione un número del 1 al 6.")
+            print("\n[!] Opción inválida. Por favor seleccione un número del 1 al 8.")
 
 
 if __name__ == "__main__":

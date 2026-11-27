@@ -31,3 +31,12 @@ GA_MUTATION_RATE = 0.15
 GA_TOURNAMENT_SIZE = 3
 GA_ELITISM_COUNT = 2
 GA_SELECTION_METHOD = 'torneo'
+
+# --- Configuración Módulo 10: CSP (Problema de Satisfacción de Restricciones) ---
+CSP_MAX_DURACION_SLOT1 = 20.0        # Restricción unaria: duración máx del slot 1 (hook inicial)
+CSP_MAX_DURACION_TOTAL = 240.0       # Restricción global: duración máx total acumulada (4 minutos)
+CSP_EXIGIR_ALLDIFFERENT = True       # Restricción global: no repetir ID de anuncio en el slate
+
+# --- Configuración Módulo 11: Clasificación con Discriminante Lineal ---
+LD_TRAIN_SIZE_PER_CLASS = 10         # Mínimo de datos de entrenamiento por clase (requerido >= 10)
+LD_NUM_TEST_CASES = 5                # Casos nuevos a clasificar (requerido >= 5)

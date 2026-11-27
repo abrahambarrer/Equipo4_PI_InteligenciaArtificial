@@ -31,3 +31,5 @@ data/user_profile.json
 
 # Gráficos generados
 *.png
+
+files/
