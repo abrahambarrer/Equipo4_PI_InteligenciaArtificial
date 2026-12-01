@@ -5,8 +5,11 @@ Orquesta los módulos del proyecto:
   Módulo 1: Carga de parámetros, catálogo, usuario e inicialización de S_0.
   Módulo 2: Búsqueda Local (Hill Climbing).
   Módulo 3: Búsqueda Estocástica (Simulated Annealing).
-  Módulo 4: Algoritmo Genético / Evolutivo
-  Módulo 5: Comparación Global
+  Módulos 5-8: Algoritmo Genético / Evolutivo.
+  Módulo 9: Comparación Global Definitiva.
+  Módulo 10: Satisfacción de Restricciones (CSP).
+  Módulo 11: Clasificación con Discriminante Lineal (1D).
+  Módulo 12: Agrupamiento No Supervisado con K-Medias (2D).
 """
 
 import os
@@ -35,6 +38,7 @@ from src.core.csp import (
     mostrar_tabla_resumen_csp,
 )
 from src.core.linear_discriminant import ejecutar_modulo_discriminante_lineal
+from src.core.kmeans import ejecutar_modulo_kmeans
 from src.utils.data_generator import (
     generar_catalogo,
     generar_perfil_usuario,
@@ -66,6 +70,7 @@ def crear_sesion() -> dict:
         "hc_result": None,
         "sa_result": None,
         "ga_result": None,
+        "kmeans_result": None,
     }
 
 
@@ -82,7 +87,8 @@ def mostrar_encabezado_menu() -> None:
     print("5. Ver comparación global (Módulo 9)")
     print("6. Módulo 10: Satisfacción de Restricciones (CSP)")
     print("7. Módulo 11: Clasificación con Discriminante Lineal")
-    print("8. Salir")
+    print("8. Módulo 12: Agrupamiento con K-medias")
+    print("9. Salir")
     print("=" * 55)
 
 
@@ -441,6 +447,25 @@ def modulo_11_discriminante_lineal(session: dict) -> None:
     )
 
 
+def modulo_12_kmeans(session: dict) -> None:
+    """
+    Módulo 12: Agrupamiento No Supervisado con K-Medias (2D).
+    Si el escenario aún no se inicializó en la Opción 1, carga automáticamente
+    los datos respaldados en data/kmeans_ads_data.csv.
+    """
+    if not session["inicializado"]:
+        print(
+            "\n[*] NOTA: El escenario (Opción 1) no ha sido inicializado en esta sesión.\n"
+            f"    Cargando datos automáticamente desde '{config.KMEANS_DATA_FILE}'..."
+        )
+
+    resultado = ejecutar_modulo_kmeans(
+        catalogo=session["catalogo"],
+        user=session["user"],
+    )
+    session["kmeans_result"] = resultado
+
+
 def main() -> None:
     """Bucle principal de la aplicación de consola."""
     session = crear_sesion()
@@ -468,10 +493,12 @@ def main() -> None:
         elif opcion == "7":
             modulo_11_discriminante_lineal(session)
         elif opcion == "8":
+            modulo_12_kmeans(session)
+        elif opcion == "9":
             print("\nGracias por utilizar el Sistema Inteligente de Optimización. Hasta pronto.\n")
             sys.exit(0)
         else:
-            print("\n[!] Opción inválida. Por favor seleccione un número del 1 al 8.")
+            print("\n[!] Opción inválida. Por favor seleccione un número del 1 al 9.")
 
 
 if __name__ == "__main__":

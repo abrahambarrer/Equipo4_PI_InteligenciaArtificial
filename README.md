@@ -2,15 +2,17 @@
 
 Proyecto integral de Inteligencia Artificial que aborda el problema de la **selección, secuenciación y recomendación óptima de anuncios publicitarios digitales** en plataformas de formato corto (TikTok, Instagram Reels, YouTube Shorts). 
 
-El sistema implementa y compara metaheurísticas de búsqueda local y estocástica (**Hill Climbing** y **Simulated Annealing**), algoritmos bio-inspirados (**Algoritmo Genético**), auditoría de restricciones (**CSP**) y clasificación supervisada mediante **Discriminante Lineal**.
+El sistema implementa y compara metaheurísticas de búsqueda local y estocástica (**Hill Climbing** y **Simulated Annealing**), algoritmos bio-inspirados (**Algoritmo Genético**), auditoría de restricciones (**CSP**), clasificación supervisada mediante **Discriminante Lineal** y agrupamiento no supervisado con **K-Medias (2D)**.
 
 ## Integrantes del equipo
 
-1. Abraham Giovani Barrera Torres
-2. Erick Yamil Rodríguez Castellanos
-3. José Fernando Enríquez Maldonado
-4. Pedro Alonso Montes Fabian
-5. Josué Eliel Rosaldo Santiago
+| # | Nombre Completo | Matrícula |
+|:-:|:---|:---|
+| 1 | Abraham Giovani Barrera Torres | `[S23017343]` |
+| 2 | Erick Yamil Rodríguez Castellanos | `[S23017379]` |
+| 3 | José Fernando Enríquez Maldonado | `[S23021811]` |
+| 4 | Pedro Alonso Montes Fabian | `[S23017378]` |
+| 5 | Josué Eliel Rosaldo Santiago | `[S23017357]` |
 
 ## Configuración del proyecto
 
@@ -56,7 +58,8 @@ Caso de Estudio: Recomendación de Anuncios Digitales
 5. Ver comparación global (Módulo 9)
 6. Módulo 10: Satisfacción de Restricciones (CSP)
 7. Módulo 11: Clasificación con Discriminante Lineal
-8. Salir
+8. Módulo 12: Agrupamiento con K-medias
+9. Salir
 =======================================================
 ```
 
@@ -66,6 +69,7 @@ Caso de Estudio: Recomendación de Anuncios Digitales
 > 3. Ejecutar **Opción 5** para visualizar la tabla comparativa global definitiva y generar el gráfico `convergencia_global_definitiva.png`.
 > 4. Ejecutar **Opción 6** para auditar las mejores soluciones bajo el modelo **CSP**.
 > 5. Ejecutar **Opción 7** para ver el clasificador supervisado mediante **Discriminante Lineal**.
+> 6. Ejecutar **Opción 8** para ejecutar el agrupamiento no supervisado **K-Medias (2D)** sobre los 24 anuncios respaldados en `data/kmeans_ads_data.csv`.
 
 ---
 
@@ -82,7 +86,8 @@ Caso de Estudio: Recomendación de Anuncios Digitales
    - [Algoritmo Genético (Computación Evolutiva)](#33-algoritmo-genético-computación-evolutiva)
 4. [Problema de Satisfacción de Restricciones (CSP)](#4-problema-de-satisfacción-de-restricciones-csp)
 5. [Clasificación con Discriminante Lineal (1D)](#5-clasificación-con-discriminante-lineal-1d)
-6. [Arquitectura del Proyecto](#6-arquitectura-del-proyecto)
+6. [Agrupamiento No Supervisado con K-Medias (2D)](#6-agrupamiento-no-supervisado-con-k-medias-2d)
+7. [Arquitectura del Proyecto](#7-arquitectura-del-proyecto)
 
 ---
 
@@ -224,13 +229,33 @@ El sistema evalúa al menos 5 anuncios no vistos del catálogo, calculando su at
 
 ---
 
-## 6. Arquitectura del Proyecto
+## 6. Agrupamiento No Supervisado con K-Medias (2D)
+
+El **Módulo 12** implementa el algoritmo de aprendizaje no supervisado **K-Medias (K-Means) en 2 dimensiones** para segmentar anuncios digitales del catálogo en grupos homogéneos y apoyar decisiones estratégicas de pauta publicitaria.
+
+### 6.1 Conjunto de Datos Respaldado (`data/kmeans_ads_data.csv`)
+* **Registros:** $N = 24$ anuncios extraídos de forma estratificada y reproducible (4 por cada una de las 6 categorías del catálogo con `RANDOM_SEED = 100`) y respaldados en `data/kmeans_ads_data.csv`.
+* **Atributo $X$ (Duración):** Duración del anuncio en segundos (`10.0` a `60.0` s).
+* **Atributo $Y$ (Porcentaje de Afinidad):** Similitud coseno con el usuario escalada a porcentaje (`Afinidad * 100`, rango `0` a `100 %`). Este escalado equilibra la magnitud de ambos ejes para evitar que la duración domine el cálculo de distancia euclidiana.
+
+### 6.2 Valor de $k$, Distancia Euclidiana y Convergencia
+* **Número de clústeres:** $k = 3$ por defecto (configurable interactivamente entre $k = 2$ y $k = 3$).
+* **Inicialización reproducible:** Se eligen $k$ anuncios reales espaciados del conjunto de datos (primero, medio y último tras ordenarlos por afinidad y duración), garantizando resultados 100% deterministas.
+* **Fórmula de distancia euclidiana 2D:**
+  $$d\big((x, y), (c_x, c_y)\big) = \sqrt{(x - c_x)^2 + (y - c_y)^2}$$
+* **Actualización de centroides:** En cada iteración se recalcula cada centroide como el promedio de las coordenadas $(x, y)$ de sus anuncios asignados (con protección ante clústeres vacíos para evitar divisiones entre cero).
+* **Criterio de convergencia:** El algoritmo imprime en consola cada iteración (asignación de anuncios y nuevos centroides) y se detiene cuando el desplazamiento máximo entre centroides consecutivos es menor a `1e-6` (con un límite de seguridad de `100` iteraciones). Al finalizar, muestra una tabla resumen con los centroides definitivos, conteo de anuncios y perfil de negocio sugerido por clúster.
+
+---
+
+## 7. Arquitectura del Proyecto
 
 ```
 Proyecto_IA/
 ├── data/
 │   ├── ads_catalog.csv              # Catálogo generado con 100 anuncios
-│   └── user_profile.json            # Perfil sintético con preferencias de usuario
+│   ├── user_profile.json            # Perfil sintético con preferencias de usuario
+│   └── kmeans_ads_data.csv          # Dataset 2D respaldado (24 anuncios) para Módulo 12
 ├── src/
 │   ├── algorithms/                  # Metaheurísticas de optimización
 │   │   ├── hill_climbing.py         # Módulo 2: Búsqueda local estricta
@@ -240,7 +265,8 @@ Proyecto_IA/
 │   │   ├── cost_function.py         # Cálculo de fatiga, tiempo y fitness
 │   │   ├── neighborhood.py          # Operadores swap, replace, invert
 │   │   ├── csp.py                   # Módulo 10: Auditoría de restricciones CSP
-│   │   └── linear_discriminant.py   # Módulo 11: Discriminante lineal 1D
+│   │   ├── linear_discriminant.py   # Módulo 11: Discriminante lineal 1D
+│   │   └── kmeans.py                # Módulo 12: Agrupamiento K-Medias (2D)
 │   ├── models/                      # Entidades del dominio
 │   │   ├── ad.py                    # Dataclass Ad
 │   │   ├── slate.py                 # Secuencia ordenada Slate
@@ -250,7 +276,7 @@ Proyecto_IA/
 │   │   ├── data_loader.py           # Carga de datasets e inicialización de S_0
 │   │   └── visualizer.py            # Tablas comparativas y gráficos matplotlib
 │   ├── config.py                    # Hiperparámetros globales del sistema
-│   └── main.py                      # Menú principal interactivo de consola
+│   └── main.py                      # Menú principal interactivo de consola (Opciones 1-9)
 ├── requirements.txt                 # Dependencias del proyecto
 └── README.md                        # Documentación técnica completa
 ```

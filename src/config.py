@@ -40,3 +40,11 @@ CSP_EXIGIR_ALLDIFFERENT = True       # Restricción global: no repetir ID de anu
 # --- Configuración Módulo 11: Clasificación con Discriminante Lineal ---
 LD_TRAIN_SIZE_PER_CLASS = 10         # Mínimo de datos de entrenamiento por clase (requerido >= 10)
 LD_NUM_TEST_CASES = 5                # Casos nuevos a clasificar (requerido >= 5)
+
+# --- Configuración Módulo 12: Agrupamiento No Supervisado con K-Medias (2D) ---
+KMEANS_DATA_FILE = "data/kmeans_ads_data.csv"  # Archivo de respaldo con los registros 2D
+KMEANS_NUM_SAMPLES = 24              # Cantidad de anuncios (>= 20; 4 por cada una de las 6 categorías)
+KMEANS_DEFAULT_K = 3                 # Número de clústeres por defecto (permitidos: 2 o 3)
+KMEANS_ALLOWED_K = (2, 3)            # Valores válidos de k ofrecidos en consola
+KMEANS_TOLERANCE = 1e-6              # Tolerancia euclidiana para declarar convergencia
+KMEANS_MAX_ITERS = 100               # Límite de seguridad de iteraciones
