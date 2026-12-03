@@ -1,0 +1,25 @@
+id_anuncio,titulo,categoria,duracion_seg,afinidad_raw,afinidad_pct
+5,Ad de Fitbit,Fitness,59.0,0.5523,55.23
+6,Ad de League of Legends,Gaming,13.0,0.7460,74.60
+13,Ad de Nike Training,Fitness,28.0,0.5127,51.27
+18,Ad de Shein,Moda,59.0,0.3371,33.71
+28,Ad de Domino's,Gastronomía,59.0,0.2815,28.15
+32,Ad de Microsoft,Tecnología,60.0,0.7257,72.57
+34,Ad de Zara,Moda,29.0,0.3889,38.89
+35,Ad de Logitech,Tecnología,50.0,0.7562,75.62
+37,Ad de Fitbit,Fitness,40.0,0.5500,55.00
+41,Ad de Domino's,Gastronomía,42.0,0.3866,38.66
+44,Ad de Trading B,Finanzas,48.0,0.3481,34.81
+46,Ad de Inversiones Y,Finanzas,32.0,0.3530,35.30
+48,Ad de Call of Duty,Gaming,29.0,0.7496,74.96
+49,Ad de Inversiones Y,Finanzas,13.0,0.3041,30.41
+50,Ad de Minecraft,Gaming,52.0,0.8200,82.00
+56,Ad de MyFitnessPal,Fitness,12.0,0.5374,53.74
+59,Ad de Adidas,Moda,48.0,0.3574,35.74
+65,Ad de Samsung,Tecnología,11.0,0.7023,70.23
+68,Ad de Burger King,Gastronomía,28.0,0.3415,34.15
+75,Ad de Adidas,Moda,10.0,0.3920,39.20
+81,Ad de Starbucks,Gastronomía,11.0,0.3636,36.36
+91,Ad de Trading B,Finanzas,57.0,0.4448,44.48
+92,Ad de Apple,Tecnología,25.0,0.7469,74.69
+97,Ad de Minecraft,Gaming,47.0,0.7398,73.98
